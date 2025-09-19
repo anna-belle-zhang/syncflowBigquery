@@ -1,0 +1,430 @@
+{
+  "dashboard_name": "SyncFlow AI Engineering Intelligence Platform",
+  "description": "AI-powered engineering analytics and customer health monitoring for open source businesses",
+  "version": "1.0",
+  "last_updated": "2025-01-15",
+
+  "data_sources": {
+    "primary": {
+      "table": "syncflow_engineering_complete.issues",
+      "schema": "your_project",
+      "refresh_frequency": "hourly",
+      "data_freshness_sla": "1 hour"
+    },
+    "ai_insights": {
+      "views": [
+        "syncflow_ai.executive_engineering_summary",
+        "syncflow_ai.customer_health_reports",
+        "syncflow_ai.customer_churn_risk",
+        "syncflow_ai.escalation_priority",
+        "syncflow_ai.engineering_workload_analysis"
+      ],
+      "refresh_frequency": "every 2 hours"
+    }
+  },
+
+  "dashboard_sections": {
+    "executive_overview": {
+      "title": "Executive Engineering Overview",
+      "description": "AI-generated strategic insights for engineering and customer success",
+      "components": [
+        {
+          "type": "ai_text_card",
+          "title": "Engineering Performance Summary",
+          "data_source": "syncflow_ai.executive_engineering_summary",
+          "field": "executive_summary",
+          "refresh_interval": "2h",
+          "ai_function": "ML.GENERATE_TEXT"
+        },
+        {
+          "type": "metric_grid",
+          "title": "Key Engineering Metrics",
+          "metrics": [
+            {
+              "name": "Open Issues",
+              "query": "SELECT COUNT(*) FROM syncflow_engineering_complete.issues WHERE state_name != 'Done'",
+              "format": "number",
+              "trend": "daily_change",
+              "icon": "📋"
+            },
+            {
+              "name": "Revenue at Risk",
+              "query": "SELECT SUM(COALESCE(revenue_impact, 0)) FROM syncflow_engineering_complete.issues WHERE state_name != 'Done' AND source_type IN ('Enterprise', 'Professional')",
+              "format": "currency",
+              "trend": "weekly_change",
+              "alert_threshold": "> 50000",
+              "icon": "💰"
+            },
+            {
+              "name": "Customer Issues",
+              "query": "SELECT COUNT(*) FROM syncflow_engineering_complete.issues WHERE source_type IN ('Enterprise', 'Professional') AND state_name != 'Done'",
+              "format": "number",
+              "trend": "daily_change",
+              "icon": "👥"
+            },
+            {
+              "name": "Avg Resolution Time",
+              "query": "SELECT ROUND(AVG(DATE_DIFF(completed_at, created_at, DAY)), 1) FROM syncflow_engineering_complete.issues WHERE completed_at >= DATE_SUB(CURRENT_DATE(), INTERVAL 30 DAY)",
+              "format": "decimal",
+              "suffix": " days",
+              "trend": "monthly_change",
+              "icon": "⏱️"
+            }
+          ]
+        }
+      ]
+    },
+
+    "customer_health_intelligence": {
+      "title": "Customer Health & Risk Management",
+      "description": "AI-powered customer churn prediction and health monitoring",
+      "components": [
+        {
+          "type": "risk_matrix",
+          "title": "Customer Churn Risk Assessment",
+          "data_source": "syncflow_ai.customer_churn_risk",
+          "ai_function": "AI.GENERATE_BOOL",
+          "risk_field": "is_high_churn_risk",
+          "dimensions": ["customer_name", "customer_tier", "total_revenue_impact"],
+          "color_scheme": {
+            "high_risk": "#e74c3c",
+            "medium_risk": "#f39c12",
+            "low_risk": "#2ecc71"
+          }
+        },
+        {
+          "type": "customer_health_cards",
+          "title": "Customer Health Reports",
+          "data_source": "syncflow_ai.customer_health_reports",
+          "ai_function": "ML.GENERATE_TEXT",
+          "fields": {
+            "customer_name": "Customer",
+            "customer_tier": "Tier",
+            "customer_health_analysis": "AI Analysis",
+            "total_revenue_impact": "Revenue Impact"
+          },
+          "max_cards": 10,
+          "sort_by": "total_revenue_impact DESC"
+        },
+        {
+          "type": "alert_panel",
+          "title": "Escalation Required",
+          "data_source": "syncflow_ai.escalation_priority",
+          "filter": "needs_escalation = TRUE",
+          "fields": ["title", "customer_name", "revenue_impact", "issue_age_days"],
+          "auto_refresh": "15m",
+          "max_items": 15
+        }
+      ]
+    },
+
+    "engineering_capacity": {
+      "title": "Engineering Velocity & Capacity",
+      "description": "Team performance analytics and capacity planning",
+      "components": [
+        {
+          "type": "forecast_chart",
+          "title": "Engineering Velocity Forecast",
+          "data_source": "syncflow_ai.engineering_velocity_forecast",
+          "ai_function": "AI.FORECAST",
+          "chart_type": "line_with_confidence_bands",
+          "metrics": ["predicted_completions", "confidence_interval_lower_bound", "confidence_interval_upper_bound"],
+          "group_by": "assignee_name",
+          "time_horizon": "8 weeks"
+        },
+        {
+          "type": "workload_matrix",
+          "title": "Team Workload Analysis",
+          "data_source": "syncflow_ai.engineering_workload_analysis",
+          "columns": [
+            {"field": "assignee_name", "title": "Engineer"},
+            {"field": "open_issues", "title": "Open Issues", "format": "number"},
+            {"field": "customer_issues", "title": "Customer Issues", "format": "number"},
+            {"field": "community_issues", "title": "Community Issues", "format": "number"},
+            {"field": "total_revenue_responsibility", "title": "Revenue Responsibility", "format": "currency"},
+            {"field": "completion_rate", "title": "Completion Rate", "format": "percentage"},
+            {"field": "avg_resolution_days", "title": "Avg Resolution", "format": "decimal", "suffix": " days"}
+          ],
+          "sort_by": "total_revenue_responsibility DESC"
+        },
+        {
+          "type": "team_performance_insights",
+          "title": "AI Performance Analysis",
+          "data_source": "syncflow_ai.team_performance_insights",
+          "ai_function": "ML.GENERATE_TEXT",
+          "field": "performance_analysis",
+          "pagination": true,
+          "items_per_page": 5
+        }
+      ]
+    },
+
+    "business_forecasting": {
+      "title": "Business Intelligence & Forecasting",
+      "description": "Predictive analytics for strategic planning",
+      "components": [
+        {
+          "type": "forecast_chart",
+          "title": "Customer Issue Volume Predictions",
+          "data_source": "syncflow_ai.customer_issue_forecast",
+          "ai_function": "AI.FORECAST",
+          "chart_type": "stacked_area",
+          "metrics": ["predicted_issues"],
+          "group_by": "customer_tier",
+          "time_horizon": "6 months"
+        },
+        {
+          "type": "revenue_impact_forecast",
+          "title": "Revenue Risk Projections",
+          "data_source": "syncflow_ai.revenue_impact_forecast",
+          "ai_function": "AI.FORECAST",
+          "chart_type": "line_with_confidence",
+          "metrics": ["predicted_revenue_impact", "confidence_interval_lower_bound", "confidence_interval_upper_bound"],
+          "time_horizon": "4 months",
+          "alert_threshold": "predicted_revenue_impact > 75000"
+        },
+        {
+          "type": "business_metrics_grid",
+          "title": "Open Source Business Health",
+          "metrics": [
+            {
+              "name": "Enterprise Customers",
+              "query": "SELECT COUNT(DISTINCT customer_name) FROM syncflow_engineering_complete.issues WHERE customer_tier = 'Enterprise'",
+              "format": "number",
+              "trend": "monthly_change"
+            },
+            {
+              "name": "Professional Customers",
+              "query": "SELECT COUNT(DISTINCT customer_name) FROM syncflow_engineering_complete.issues WHERE customer_tier = 'Professional'",
+              "format": "number",
+              "trend": "monthly_change"
+            },
+            {
+              "name": "Community Contributions",
+              "query": "SELECT COUNT(*) FROM syncflow_engineering_complete.issues WHERE source_type = 'Community' AND created_at >= DATE_SUB(CURRENT_DATE(), INTERVAL 30 DAY)",
+              "format": "number",
+              "trend": "monthly_change"
+            },
+            {
+              "name": "Customer/Community Ratio",
+              "query": "SELECT ROUND(COUNT(CASE WHEN source_type IN ('Enterprise', 'Professional') THEN 1 END) * 1.0 / COUNT(CASE WHEN source_type = 'Community' THEN 1 END), 2) FROM syncflow_engineering_complete.issues WHERE created_at >= DATE_SUB(CURRENT_DATE(), INTERVAL 90 DAY)",
+              "format": "decimal",
+              "trend": "quarterly_change"
+            }
+          ]
+        }
+      ]
+    },
+
+    "operational_intelligence": {
+      "title": "Operational Intelligence",
+      "description": "Real-time operational metrics and insights",
+      "components": [
+        {
+          "type": "source_type_distribution",
+          "title": "Work Distribution by Source",
+          "chart_type": "donut",
+          "data_source": "syncflow_engineering_complete.issues",
+          "group_by": "source_type",
+          "filter": "state_name != 'Done'",
+          "colors": {
+            "Enterprise": "#e74c3c",
+            "Professional": "#f39c12",
+            "Community": "#2ecc71",
+            "Internal": "#3498db"
+          }
+        },
+        {
+          "type": "priority_matrix",
+          "title": "Issue Priority Heat Map",
+          "data_source": "syncflow_engineering_complete.issues",
+          "x_axis": "source_type",
+          "y_axis": "assignee_name",
+          "value": "SUM(COALESCE(revenue_impact, 0))",
+          "filter": "state_name != 'Done'"
+        },
+        {
+          "type": "timeline_chart",
+          "title": "Issue Creation vs Resolution Trends",
+          "chart_type": "dual_axis_line",
+          "time_period": "last_90_days",
+          "metrics": [
+            {
+              "name": "Issues Created",
+              "query": "SELECT DATE(created_at) as date, COUNT(*) FROM syncflow_engineering_complete.issues GROUP BY date",
+              "color": "#3498db"
+            },
+            {
+              "name": "Issues Resolved",
+              "query": "SELECT DATE(completed_at) as date, COUNT(*) FROM syncflow_engineering_complete.issues WHERE completed_at IS NOT NULL GROUP BY date",
+              "color": "#2ecc71"
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  "interactive_features": {
+    "filters": {
+      "global": [
+        {"name": "date_range", "type": "date_picker", "default": "last_30_days"},
+        {"name": "source_type", "type": "multi_select", "source": "SELECT DISTINCT source_type FROM syncflow_engineering_complete.issues"},
+        {"name": "customer_tier", "type": "multi_select", "source": "SELECT DISTINCT customer_tier FROM syncflow_engineering_complete.issues"},
+        {"name": "assignee_name", "type": "multi_select", "source": "SELECT DISTINCT assignee_name FROM syncflow_engineering_complete.issues"},
+        {"name": "state_name", "type": "multi_select", "source": "SELECT DISTINCT state_name FROM syncflow_engineering_complete.issues"}
+      ]
+    },
+    "drill_downs": {
+      "customer_details": {
+        "trigger": "click on customer_name",
+        "target": "customer_detail_modal",
+        "data": "SELECT * FROM syncflow_engineering_complete.issues WHERE customer_name = {clicked_customer}"
+      },
+      "engineer_performance": {
+        "trigger": "click on assignee_name",
+        "target": "engineer_performance_page",
+        "ai_enhanced": true
+      },
+      "issue_details": {
+        "trigger": "click on issue title",
+        "target": "issue_detail_modal",
+        "data": "SELECT * FROM syncflow_engineering_complete.issues WHERE id = {clicked_id}"
+      }
+    },
+    "alerts": {
+      "high_churn_risk": {
+        "condition": "COUNT(customer_churn_risk WHERE is_high_churn_risk = TRUE) > 3",
+        "message": "Multiple customers at high churn risk - immediate action required",
+        "action": "Review customer success strategy"
+      },
+      "escalation_backlog": {
+        "condition": "COUNT(escalation_priority WHERE needs_escalation = TRUE) > 5",
+        "message": "High number of issues requiring escalation",
+        "action": "Review engineering capacity and priorities"
+      },
+      "revenue_risk": {
+        "condition": "SUM(revenue_impact WHERE state_name != 'Done') > 100000",
+        "message": "Revenue at risk exceeds $100K threshold",
+        "action": "Prioritize customer issue resolution"
+      }
+    }
+  },
+
+  "ai_configuration": {
+    "models": {
+      "text_generation": "text-bison@001",
+      "forecasting": "ARIMA_PLUS",
+      "classification": "text-bison@001"
+    },
+    "parameters": {
+      "temperature": 0.2,
+      "max_tokens": 1024,
+      "confidence_threshold": 0.8
+    },
+    "refresh_schedules": {
+      "executive_summary": "0 */2 * * *",
+      "customer_health": "0 */4 * * *",
+      "forecasts": "0 6 * * *",
+      "risk_assessments": "0 */1 * * *"
+    }
+  },
+
+  "visualization_config": {
+    "theme": {
+      "primary_color": "#2c3e50",
+      "secondary_color": "#34495e",
+      "accent_color": "#3498db",
+      "success_color": "#2ecc71",
+      "warning_color": "#f39c12",
+      "danger_color": "#e74c3c",
+      "font_family": "Inter, Arial, sans-serif"
+    },
+    "chart_defaults": {
+      "animation": true,
+      "responsive": true,
+      "show_tooltips": true,
+      "export_enabled": true,
+      "data_labels": false
+    }
+  },
+
+  "access_control": {
+    "roles": {
+      "executive": {
+        "description": "Full dashboard access for leadership team",
+        "sections": ["all"]
+      },
+      "engineering_manager": {
+        "description": "Engineering team management and capacity planning",
+        "sections": ["executive_overview", "engineering_capacity", "operational_intelligence"]
+      },
+      "customer_success": {
+        "description": "Customer health and risk management focus",
+        "sections": ["customer_health_intelligence", "business_forecasting"]
+      },
+      "team_lead": {
+        "description": "Team-specific performance and workload insights",
+        "sections": ["engineering_capacity", "operational_intelligence"],
+        "filters": "assignee_name IN (SELECT assignee_name FROM team_assignments WHERE manager = {user.id})"
+      }
+    }
+  },
+
+  "mobile_optimization": {
+    "responsive_breakpoints": {
+      "mobile": "< 768px",
+      "tablet": "768px - 1024px",
+      "desktop": "> 1024px"
+    },
+    "mobile_layout": {
+      "priority_sections": [
+        "executive_overview.metric_grid",
+        "customer_health_intelligence.alert_panel",
+        "engineering_capacity.workload_matrix"
+      ],
+      "collapsed_by_default": [
+        "business_forecasting",
+        "operational_intelligence"
+      ]
+    }
+  },
+
+  "performance_optimization": {
+    "caching": {
+      "ai_insights": "2 hours",
+      "metric_calculations": "30 minutes",
+      "forecast_data": "6 hours",
+      "workload_analysis": "1 hour"
+    },
+    "lazy_loading": {
+      "enabled": true,
+      "sections_per_load": 2
+    },
+    "data_limits": {
+      "max_records_per_query": 50000,
+      "pagination_size": 50
+    }
+  },
+
+  "integration_endpoints": {
+    "slack": {
+      "webhook_url": "https://hooks.slack.com/services/...",
+      "channels": {
+        "alerts": "#engineering-alerts",
+        "summaries": "#exec-updates",
+        "escalations": "#customer-success"
+      }
+    },
+    "linear": {
+      "api_base": "https://api.linear.app",
+      "webhook_secret": "your_webhook_secret",
+      "auto_updates": true
+    },
+    "github": {
+      "api_base": "https://api.github.com",
+      "organization": "syncflow",
+      "repositories": ["connector-sdk", "community-connectors"]
+    }
+  }
+}
